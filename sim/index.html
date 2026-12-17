@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clocky</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #171718; }
+  button {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 0 0 1px #383839, 0 0 0 9px #0e0e0f, 0 18px 48px #0008;
+  }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 11px; }
+  canvas { display: block; width: min(360px, 85vw, 85dvh); height: auto; border-radius: 50%; background: #000; }
+</style>
+<button type="button" aria-label="Показать секунды">
+  <canvas width="360" height="360" role="img" aria-label="Часы"></canvas>
+</button>
+<script type="module">
+  const response = await fetch('../src/digits.inc');
+  if (!response.ok) throw new Error('Не удалось загрузить точечные цифры');
+  const digits = JSON.parse(`[${await response.text()}]`.replaceAll('{', '[').replaceAll('}', ']'));
+
+  const screen = document.querySelector('button');
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  let showSecondsUntil = 0;
+  let previous = '';
+
+  function dot(x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function digit(value, x, y, pitch, radius) {
+    digits[value].forEach((row, index) => {
+      for (let col = 0; col < 5; col++) {
+        if (row & (16 >> col)) dot(x + col * pitch, y + index * pitch, radius);
+      }
+    });
+  }
+
+  function drawWeather() {
+    ctx.fillStyle = ctx.strokeStyle = '#adaaad';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(151, 113, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx || dy) {
+          const start = dx && dy ? 6 : 8;
+          ctx.moveTo(151 + dx * start, 113 + dy * start);
+          ctx.lineTo(151 + dx * (start + 2), 113 + dy * (start + 2));
+        }
+      }
+    }
+    ctx.moveTo(171, 113);
+    ctx.lineTo(178, 113);
+    ctx.stroke();
+    digit(5, 184, 104, 3, 1.2);
+    ctx.beginPath();
+    ctx.arc(203, 105, 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function draw() {
+    const date = new Date();
+    const [hours, minutes, seconds] = [date.getHours(), date.getMinutes(), date.getSeconds()]
+      .map(value => String(value).padStart(2, '0'));
+    const showSeconds = performance.now() < showSecondsUntil;
+    const time = showSeconds ? `${hours}:${minutes}:${seconds}` : `${hours}:${minutes}`;
+    if (time === previous) return;
+    previous = time;
+    screen.setAttribute('aria-label', `${time}. Солнечно, минус 5 градусов. Показать секунды`);
+
+    ctx.clearRect(0, 0, 360, 360);
+    drawWeather();
+    ctx.fillStyle = '#fff';
+    digit(hours[0], 84, 156, 8, 3.5);
+    digit(hours[1], 133, 156, 8, 3.5);
+    dot(180, 172, 3.5);
+    dot(180, 188, 3.5);
+    digit(minutes[0], 195, 156, 8, 3.5);
+    digit(minutes[1], 244, 156, 8, 3.5);
+
+    if (showSeconds) {
+      ctx.fillStyle = '#adaaad';
+      digit(seconds[0], 152, 226, 6, 2.5);
+      digit(seconds[1], 184, 226, 6, 2.5);
+    }
+  }
+
+  screen.addEventListener('click', () => {
+    showSecondsUntil = performance.now() + 5000;
+    draw();
+  });
+  draw();
+  setInterval(draw, 100);
+</script>
+</html>
