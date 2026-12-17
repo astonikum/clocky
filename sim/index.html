@@ -6,27 +6,41 @@
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #171718; }
-  button {
-    display: block;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    cursor: pointer;
-    touch-action: manipulation;
-    box-shadow: 0 0 0 1px #383839, 0 0 0 9px #0e0e0f, 0 18px 48px #0008;
-  }
-  button:focus-visible { outline: 2px solid #fff; outline-offset: 11px; }
+  .watch { position: relative; border-radius: 50%; box-shadow: 0 0 0 1px #383839, 0 0 0 9px #0e0e0f, 0 18px 48px #0008; }
+  .clock { display: block; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+  .clock:focus-visible { outline: 2px solid #fff; outline-offset: 11px; }
   canvas { display: block; width: min(360px, 85vw, 85dvh); height: auto; border-radius: 50%; background: #000; }
 </style>
-<button type="button" aria-label="Показать секунды">
-  <canvas width="360" height="360" role="img" aria-label="Часы"></canvas>
-</button>
+<link rel="stylesheet" href="assistant.css">
+<div class="watch">
+  <button class="clock" type="button" aria-label="Показать секунды"
+          aria-description="Удерживайте экран или нажмите A, чтобы открыть ассистента" aria-keyshortcuts="A">
+    <canvas width="360" height="360" role="img" aria-label="Часы"></canvas>
+  </button>
+  <section class="assistant" aria-label="Голосовой ассистент" hidden>
+    <div class="arc" aria-hidden="true"></div>
+    <div class="shockwave" aria-hidden="true"></div>
+    <button class="close" type="button" aria-label="Вернуться к часам">×</button>
+    <div class="speech">
+      <textarea class="transcript" aria-label="Текст для ChatGPT" placeholder="Напишите вопрос" spellcheck="false"></textarea>
+      <p class="status" role="status"></p>
+    </div>
+    <div class="controls">
+      <button class="mic" type="button" aria-label="Включить микрофон" aria-pressed="false">
+        <span aria-hidden="true"></span>
+      </button>
+      <a class="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"
+         aria-label="Скопировать текст и открыть ChatGPT">ChatGPT <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+</div>
+<script type="module" src="assistant.js"></script>
 <script type="module">
   const response = await fetch('../src/digits.inc');
   if (!response.ok) throw new Error('Не удалось загрузить точечные цифры');
   const digits = JSON.parse(`[${await response.text()}]`.replaceAll('{', '[').replaceAll('}', ']'));
 
-  const screen = document.querySelector('button');
+  const screen = document.querySelector('.clock');
   const canvas = document.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   let showSecondsUntil = 0;
@@ -99,6 +113,7 @@
   }
 
   screen.addEventListener('click', () => {
+    if (!document.querySelector('.assistant').hidden) return;
     showSecondsUntil = performance.now() + 5000;
     draw();
   });

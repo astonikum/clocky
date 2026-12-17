@@ -1,0 +1,128 @@
+.assistant {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #02040b;
+  color: #f5f8ff;
+  container-type: inline-size;
+  font-family: ui-rounded, "Avenir Next", Nunito, system-ui, sans-serif;
+  animation: assistant-in 340ms ease-out both;
+}
+
+.assistant[hidden] { display: none; }
+.watch:has(.assistant:not([hidden])) .clock { opacity: 0; }
+
+.arc, .shockwave { position: absolute; inset: 0; pointer-events: none; }
+
+.arc {
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 108%, #226effc9, #1447c060 30%, transparent 66%);
+  animation: glow-in 600ms ease-out both;
+}
+
+.arc::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, transparent 93%, #1455ff9c 97%, #a8e8ff 99%, transparent);
+  mask-image: linear-gradient(transparent 62%, #000 94%);
+  animation: breathe 3s 500ms ease-in-out infinite alternate;
+}
+
+.assistant[data-listening] .arc::before { animation-duration: 950ms; }
+
+.shockwave::before, .shockwave::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 98%;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #79caff;
+  box-shadow: inset 0 0 18px #3a78ff, 0 0 18px #3a78ff;
+  animation: shockwave 830ms cubic-bezier(.15, .55, .28, 1) both;
+}
+
+.shockwave::after { animation-delay: 105ms; }
+
+.speech {
+  position: relative;
+  width: 72%;
+  text-align: center;
+  animation: lift-in 460ms 110ms ease-out both;
+}
+
+.transcript {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 1.4em;
+  max-height: 28cqi;
+  field-sizing: content;
+  resize: none;
+  padding: 0 .1em;
+  border: 0;
+  border-radius: .2em;
+  color: inherit;
+  background: transparent;
+  text-align: center;
+  font: 800 6.8cqi/1.14 ui-rounded, "Avenir Next", Nunito, system-ui, sans-serif;
+  letter-spacing: -.025em;
+}
+
+.transcript::placeholder { color: #d3e2fc; opacity: 1; }
+.status { position: absolute; inset: 100% 0 auto; margin: .55em 0 0; color: #adbfdb; font-size: 3.4cqi; }
+
+.close, .controls {
+  position: absolute;
+  animation: lift-in 460ms 150ms ease-out both;
+}
+
+.close, .mic, .chat {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: #a9bad4;
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms, scale 150ms;
+}
+
+.close:hover, .mic:hover, .chat:hover { color: #fff; }
+.close:active, .mic:active, .chat:active { scale: .93; }
+.assistant :focus-visible { outline: 2px solid #a8e8ff; outline-offset: 2px; }
+
+.close { top: 9%; width: 44px; font-size: 1.25rem; line-height: 1; }
+.controls { bottom: 15%; display: flex; align-items: center; }
+.chat { display: flex; gap: .35em; padding: 0 8px; text-decoration: none; font-size: 12px; font-weight: 750; }
+
+.mic { width: 44px; }
+.mic:disabled { display: none; }
+.mic[aria-pressed="true"] { color: #89caff; }
+.mic span { position: relative; width: 8px; height: 13px; margin-top: -6px; border-radius: 6px; background: currentColor; }
+.mic span::before { content: ""; position: absolute; inset: 5px -4px -4px; border: 1px solid currentColor; border-top: 0; border-radius: 0 0 10px 10px; }
+.mic span::after { content: ""; position: absolute; width: 1px; height: 4px; top: 100%; left: 50%; margin-top: 4px; background: currentColor; }
+
+@keyframes assistant-in { from { opacity: 0; } }
+@keyframes glow-in { from { opacity: 0; transform: translateY(9%); } }
+@keyframes lift-in { from { opacity: 0; transform: translateY(7px) scale(.96); } }
+@keyframes breathe { from { opacity: .63; } to { opacity: 1; } }
+@keyframes shockwave {
+  from { opacity: .9; transform: translate(-50%, -50%) scale(.12); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant, .assistant * { animation: none !important; transition: none !important; }
+  .shockwave { display: none; }
+}
