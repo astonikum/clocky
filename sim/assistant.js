@@ -1,8 +1,6 @@
 const clock = document.querySelector('.clock');
 const assistant = document.querySelector('.assistant');
-const close = document.querySelector('.close');
 const mic = document.querySelector('.mic');
-const chat = document.querySelector('.chat');
 const transcript = document.querySelector('.transcript');
 const status = document.querySelector('.status');
 
@@ -15,7 +13,7 @@ let pointerId;
 function showAssistant() {
   assistant.hidden = false;
   clock.tabIndex = -1;
-  close.focus({ preventScroll: true });
+  assistant.focus({ preventScroll: true });
 }
 
 function setListening(listening) {
@@ -113,20 +111,44 @@ function closeAssistant() {
   clock.focus({ preventScroll: true });
 }
 
-close.addEventListener('click', closeAssistant);
-assistant.addEventListener('keydown', event => {
-  if (event.key === 'Escape') closeAssistant();
-});
-mic.addEventListener('click', () => recognition ? stopListening() : startListening());
-
-chat.addEventListener('click', () => {
+function openChatGPT() {
   const message = transcript.value.trim();
   stopListening();
-  if (!message) return;
-  const manualCopy = () => { status.textContent = 'Скопируйте текст вручную'; };
-  if (navigator.clipboard) navigator.clipboard.writeText(message).catch(manualCopy);
-  else manualCopy();
+  if (message) {
+    const manualCopy = () => { status.textContent = 'Скопируйте текст вручную'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(message).catch(manualCopy);
+    else manualCopy();
+  }
+  window.open('https://chatgpt.com/', '_blank', 'noopener,noreferrer');
+}
+
+for (const edge of assistant.querySelectorAll('.swipe')) {
+  let start;
+  edge.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    edge.setPointerCapture(event.pointerId);
+  });
+  edge.addEventListener('pointerup', event => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = undefined;
+    if (Math.abs(dy) < Math.max(32, assistant.clientHeight * 0.14, Math.abs(dx))) return;
+    if (edge.dataset.swipe === 'close' && dy > 0) closeAssistant();
+    if (edge.dataset.swipe === 'chat' && dy < 0) openChatGPT();
+  });
+  edge.addEventListener('lostpointercapture', () => { start = undefined; });
+}
+
+assistant.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeAssistant();
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.repeat) {
+    event.preventDefault();
+    openChatGPT();
+  }
 });
+mic.addEventListener('click', () => recognition ? stopListening() : startListening());
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) return;

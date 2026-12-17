@@ -17,21 +17,19 @@
           aria-description="Удерживайте экран или нажмите A, чтобы открыть ассистента" aria-keyshortcuts="A">
     <canvas width="360" height="360" role="img" aria-label="Часы"></canvas>
   </button>
-  <section class="assistant" aria-label="Голосовой ассистент" hidden>
+  <section class="assistant" aria-label="Голосовой ассистент" tabindex="-1"
+           aria-description="Свайп снизу вверх, Ctrl или Command с Enter открывают ChatGPT. Свайп сверху вниз или Escape возвращают к часам."
+           aria-keyshortcuts="Control+Enter Meta+Enter Escape" hidden>
     <div class="arc" aria-hidden="true"></div>
-    <div class="shockwave" aria-hidden="true"></div>
-    <button class="close" type="button" aria-label="Вернуться к часам">×</button>
+    <div class="swipe swipe-top" data-swipe="close" aria-hidden="true"></div>
+    <div class="swipe swipe-bottom" data-swipe="chat" aria-hidden="true"></div>
     <div class="speech">
       <textarea class="transcript" aria-label="Текст для ChatGPT" placeholder="Напишите вопрос" spellcheck="false"></textarea>
       <p class="status" role="status"></p>
     </div>
-    <div class="controls">
-      <button class="mic" type="button" aria-label="Включить микрофон" aria-pressed="false">
-        <span aria-hidden="true"></span>
-      </button>
-      <a class="chat" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"
-         aria-label="Скопировать текст и открыть ChatGPT">ChatGPT <span aria-hidden="true">↗</span></a>
-    </div>
+    <button class="mic" type="button" aria-label="Включить микрофон" aria-pressed="false">
+      <span aria-hidden="true"></span>
+    </button>
   </section>
 </div>
 <script type="module" src="assistant.js"></script>
