@@ -20,13 +20,9 @@
   <section class="assistant" aria-label="Голосовой ассистент" tabindex="-1"
            aria-description="Свайп снизу вверх, Ctrl или Command с Enter открывают ChatGPT. Свайп сверху вниз или Escape возвращают к часам."
            aria-keyshortcuts="Control+Enter Meta+Enter Escape" hidden>
-    <div class="arc" aria-hidden="true"></div>
     <div class="swipe swipe-top" data-swipe="close" aria-hidden="true"></div>
     <div class="swipe swipe-bottom" data-swipe="chat" aria-hidden="true"></div>
-    <div class="speech">
-      <textarea class="transcript" aria-label="Текст для ChatGPT" placeholder="Напишите вопрос" spellcheck="false"></textarea>
-      <p class="status" role="status"></p>
-    </div>
+    <p class="status" role="status"></p>
     <button class="mic" type="button" aria-label="Включить микрофон" aria-pressed="false">
       <span aria-hidden="true"></span>
     </button>

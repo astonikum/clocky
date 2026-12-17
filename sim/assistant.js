@@ -1,12 +1,12 @@
 const clock = document.querySelector('.clock');
 const assistant = document.querySelector('.assistant');
 const mic = document.querySelector('.mic');
-const transcript = document.querySelector('.transcript');
 const status = document.querySelector('.status');
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 mic.disabled = !SpeechRecognition;
 let recognition;
+let voiceText = '';
 let holdTimer;
 let pointerId;
 
@@ -17,11 +17,8 @@ function showAssistant() {
 }
 
 function setListening(listening) {
-  assistant.toggleAttribute('data-listening', listening);
   mic.setAttribute('aria-pressed', listening);
   mic.setAttribute('aria-label', listening ? 'Выключить микрофон' : 'Включить микрофон');
-  transcript.readOnly = listening;
-  transcript.placeholder = listening ? 'Я слушаю…' : 'Напишите вопрос';
 }
 
 function stopListening() {
@@ -39,7 +36,7 @@ function startListening() {
   }
 
   const session = new SpeechRecognition();
-  const prefix = transcript.value.trim();
+  const prefix = voiceText;
   recognition = session;
   session.lang = 'ru-RU';
   session.interimResults = true;
@@ -50,14 +47,13 @@ function startListening() {
   session.onresult = ({ results }) => {
     if (recognition !== session) return;
     const words = Array.from(results, result => result[0].transcript.trim());
-    transcript.value = [prefix, ...words].filter(Boolean).join(' ');
-    transcript.scrollTop = transcript.scrollHeight;
+    voiceText = [prefix, ...words].filter(Boolean).join(' ');
   };
 
   session.onerror = ({ error }) => {
     if (recognition !== session) return;
     status.textContent = error === 'not-allowed' ? 'Разрешите доступ к микрофону' :
-      error === 'no-speech' ? 'Нажмите на микрофон и попробуйте ещё раз' : 'Голос недоступен. Можно написать вопрос.';
+      error === 'no-speech' ? 'Нажмите на микрофон и попробуйте ещё раз' : 'Распознавание голоса недоступно';
   };
 
   session.onend = () => {
@@ -106,18 +102,19 @@ clock.addEventListener('keydown', event => {
 function closeAssistant() {
   cancelHold();
   stopListening();
+  voiceText = '';
   assistant.hidden = true;
   clock.tabIndex = 0;
   clock.focus({ preventScroll: true });
 }
 
 function openChatGPT() {
-  const message = transcript.value.trim();
+  const message = voiceText;
   stopListening();
   if (message) {
-    const manualCopy = () => { status.textContent = 'Скопируйте текст вручную'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(message).catch(manualCopy);
-    else manualCopy();
+    const copyFailed = () => { status.textContent = 'Не удалось скопировать голосовой вопрос'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(message).catch(copyFailed);
+    else copyFailed();
   }
   window.open('https://chatgpt.com/', '_blank', 'noopener,noreferrer');
 }

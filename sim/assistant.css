@@ -7,57 +7,23 @@
   border-radius: inherit;
   outline: none;
   background: #02040b;
-  color: #f5f8ff;
-  container-type: inline-size;
-  font-family: ui-rounded, "Avenir Next", Nunito, system-ui, sans-serif;
   animation: assistant-in 340ms ease-out both;
 }
 
 .assistant[hidden] { display: none; }
 .watch:has(.assistant:not([hidden])) .clock { opacity: 0; }
 
-.arc {
-  position: absolute;
-  inset: 2px;
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, transparent 82%, #1858f239 89%, #357afd9c 95%, #8cd8ff 98%, transparent);
-  mask-image: linear-gradient(transparent 62%, #000 96%);
-  transform-origin: center bottom;
-  animation: arc-in 720ms cubic-bezier(.16, .6, .24, 1) both, breathe 3s 720ms ease-in-out infinite alternate;
-}
-
 .swipe { position: absolute; inset-inline: 0; height: 27%; touch-action: none; user-select: none; }
 .swipe-top { top: 0; }
 .swipe-bottom { bottom: 0; }
 
-.speech {
-  position: relative;
-  width: 72%;
-  text-align: center;
-  animation: lift-in 460ms 110ms ease-out both;
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-
-.transcript {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-height: 1.4em;
-  max-height: 28cqi;
-  field-sizing: content;
-  resize: none;
-  padding: 0 .1em;
-  border: 0;
-  border-radius: .2em;
-  color: inherit;
-  background: transparent;
-  text-align: center;
-  font: 800 6.8cqi/1.14 ui-rounded, "Avenir Next", Nunito, system-ui, sans-serif;
-  letter-spacing: -.025em;
-}
-
-.transcript::placeholder { color: #d3e2fc; opacity: 1; }
-.status { position: absolute; inset: 100% 0 auto; margin: .55em 0 0; color: #adbfdb; font-size: 3.4cqi; }
 
 .mic {
   position: absolute;
@@ -88,13 +54,6 @@
 
 @keyframes assistant-in { from { opacity: 0; } }
 @keyframes lift-in { from { opacity: 0; transform: translateY(7px) scale(.96); } }
-@keyframes breathe { from { opacity: .63; } to { opacity: 1; } }
-@keyframes arc-in {
-  from { opacity: .2; transform: scale(.2); }
-  65% { opacity: 1; transform: scale(1.05); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .assistant, .assistant * { animation: none !important; transition: none !important; }
 }
